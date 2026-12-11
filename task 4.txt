@@ -1,0 +1,72 @@
+
+#!/bin/bash
+
+# DISK CLEANER
+
+clear
+
+echo "======================================"
+echo "          LINUX DISK CLEANER"
+echo "======================================"
+
+HOME_DIR="$HOME"
+
+echo "Scanning Home Folder: $HOME_DIR"
+echo "Searching files larger than 100MB..."
+echo ""
+
+# Find files larger than 100MB
+mapfile -d '' files < <(find "$HOME_DIR" -type f -size +100M -print0 2>/dev/null)
+
+# Check whether files exist
+if [ ${#files[@]} -eq 0 ]; then
+    echo "No files larger than 100MB found!"
+    exit 0
+fi
+
+echo "========== LARGE FILES FOUND =========="
+
+# Display files
+for file in "${files[@]}"
+do
+    ls -lh -- "$file"
+done
+
+echo "======================================"
+echo "Total files found: ${#files[@]}"
+echo ""
+
+# Ask user permission
+read -p "Do you want to delete these files? (yes/no): " answer
+
+if [[ "$answer" == "yes" ]]; then
+
+    echo ""
+    echo "Deleting files..."
+
+    for file in "${files[@]}"
+    do
+        if [ -f "$file" ]; then
+            if rm -i -- "$file"; then
+                echo "Processed: $file"
+            else
+                echo "Failed: $file"
+            fi
+        fi
+    done
+
+    echo ""
+    echo "Disk Cleaner operation completed!"
+
+elif [[ "$answer" == "no" ]]; then
+
+    echo "Deletion cancelled!"
+    echo "Your files are safe."
+
+else
+    echo "Invalid choice! Please enter yes or no."
+fi
+
+echo "======================================"
+echo "          PROGRAM EXITED"
+echo "======================================"

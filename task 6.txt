@@ -1,0 +1,142 @@
+
+#!/bin/bash
+
+# AUTO VPN STARTER
+
+clear
+
+PIDFILE="/run/vpn-openvpn.pid"
+
+while true
+do
+    echo ""
+    echo "======================================"
+    echo "           AUTO VPN STARTER"
+    echo "======================================"
+    echo "1. Connect VPN"
+    echo "2. Disconnect VPN"
+    echo "3. Show My IP"
+    echo "4. Exit"
+    echo "======================================"
+
+    read -p "Enter your choice: " choice
+
+    case $choice in
+
+        1)
+            echo ""
+            echo "Select VPN Type:"
+            echo "1. OpenVPN"
+            echo "2. WireGuard"
+
+            read -p "Enter VPN type: " type
+
+            if [ "$type" = "1" ]; then
+
+                if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+                    echo "OpenVPN is already running!"
+                    continue
+                fi
+
+                read -p "Enter .ovpn file path: " config
+
+                if [ ! -f "$config" ]; then
+                    echo "Configuration file not found!"
+                    continue
+                fi
+
+                echo "Connecting OpenVPN..."
+
+                openvpn --config "$config" \
+                    --daemon --writepid "$PIDFILE"
+
+                sleep 2
+
+                if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+                    echo "OpenVPN connection started!"
+                else
+                    echo "OpenVPN connection failed!"
+                fi
+
+            elif [ "$type" = "2" ]; then
+
+                read -p "Enter WireGuard config path: " config
+
+                if [ ! -f "$config" ]; then
+                    echo "Configuration file not found!"
+                    continue
+                fi
+
+                echo "Connecting WireGuard..."
+
+                if wg-quick up "$config"; then
+                    echo "WireGuard connected successfully!"
+                else
+                    echo "WireGuard connection failed!"
+                fi
+
+            else
+                echo "Invalid VPN type!"
+            fi
+            ;;
+
+        2)
+            echo ""
+            echo "Disconnecting VPN..."
+
+            if [ -f "$PIDFILE" ]; then
+                pid=$(cat "$PIDFILE")
+
+                if kill -0 "$pid" 2>/dev/null; then
+                    kill "$pid"
+                    echo "OpenVPN disconnected!"
+                else
+                    echo "OpenVPN is not running!"
+                fi
+
+                rm -f "$PIDFILE"
+            fi
+
+            interfaces=$(wg show interfaces 2>/dev/null)
+
+            if [ -n "$interfaces" ]; then
+                for interface in $interfaces
+                do
+                    if wg-quick down "$interface"; then
+                        echo "WireGuard $interface disconnected!"
+                    else
+                        echo "Failed to disconnect $interface"
+                    fi
+                done
+            fi
+
+            echo "Disconnect operation completed!"
+            ;;
+
+        3)
+            echo ""
+            echo "Checking Public IP..."
+            echo "--------------------------------------"
+
+            ip=$(curl -4 -s --connect-timeout 5 https://api.ipify.org)
+
+            if [ -n "$ip" ]; then
+                echo "Your Public IP: $ip"
+            else
+                echo "Unable to fetch public IP!"
+            fi
+
+            echo "--------------------------------------"
+            ;;
+
+        4)
+            echo "Exiting VPN Starter..."
+            exit 0
+            ;;
+
+        *)
+            echo "Invalid choice! Select 1 to 4."
+            ;;
+    esac
+
+done

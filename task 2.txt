@@ -1,0 +1,78 @@
+
+#!/bin/bash
+
+# USER MANAGEMENT SYSTEM
+
+while true
+do
+    clear
+
+    echo "===================================="
+    echo "       LINUX USER MANAGEMENT"
+    echo "===================================="
+    echo "1. Create New User"
+    echo "2. Delete User"
+    echo "3. List All Users"
+    echo "4. Exit"
+    echo "===================================="
+
+    read -p "Enter your choice: " choice
+
+    case $choice in
+
+        1)
+            echo ""
+            read -p "Enter new username: " username
+
+            if id "$username" &>/dev/null; then
+                echo "Error: User already exists!"
+            else
+                sudo useradd -m "$username"
+
+                if [ $? -eq 0 ]; then
+                    echo "User created successfully!"
+                    sudo passwd "$username"
+                else
+                    echo "Error: User creation failed!"
+                fi
+            fi
+            ;;
+
+        2)
+            echo ""
+            read -p "Enter username to delete: " username
+
+            if id "$username" &>/dev/null; then
+                sudo userdel -r "$username"
+
+                if [ $? -eq 0 ]; then
+                    echo "User deleted successfully!"
+                else
+                    echo "Error: User deletion failed!"
+                fi
+            else
+                echo "Error: User does not exist!"
+            fi
+            ;;
+
+        3)
+            echo ""
+            echo "========== ALL SYSTEM USERS =========="
+            awk -F: '$3 >= 1000 && $3 < 65534 {print $1}' /etc/passwd
+            echo "======================================"
+            ;;
+
+        4)
+            echo "Exiting User Management System..."
+            exit 0
+            ;;
+
+        *)
+            echo "Invalid choice! Please select 1-4."
+            ;;
+
+    esac
+
+    echo ""
+    read -p "Press Enter to continue..."
+done

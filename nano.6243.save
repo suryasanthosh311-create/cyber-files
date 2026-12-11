@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Location System</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#101827,#153b55);
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    background: #1e293b;
+    width: 380px;
+    max-width: 100%;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 0 25px #0008;
+    text-align: center;
+}
+
+h2 {
+    margin-bottom: 20px;
+    color: #38bdf8;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 7px;
+    background: #334155;
+    color: white;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 7px;
+    background: #0284c7;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0369a1;
+}
+
+#dashboard {
+    display: none;
+}
+
+#message {
+    margin-top: 15px;
+    color: #facc15;
+    overflow-wrap: anywhere;
+}
+
+.details {
+    background: #334155;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+    text-align: left;
+    line-height: 2;
+    overflow-wrap: anywhere;
+}
+
+a {
+    color: #38bdf8;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container" id="login">
+
+<h2>Secure Login</h2>
+
+<input type="text" id="username"
+placeholder="Enter Username">
+
+<input type="password" id="password"
+placeholder="Enter Password">
+
+<button onclick="loginUser()">LOGIN</button>
+
+<p id="message"></p>
+
+</div>
+
+
+<div class="container" id="dashboard">
+
+<h2>Location Dashboard</h2>
+
+<p>Login Successful!</p>
+
+<button onclick="getLocation()">
+FETCH LIVE LOCATION
+</button>
+
+<div class="details" id="locationDetails">
+Location not fetched yet.
+</div>
+
+<button onclick="logout()">LOGOUT</button>
+
+</div>
+
+
+<script>
+
+// Demo credentials
+const correctUsername = "admin";
+const correctPassword = "12345";
+
+// LOGIN CONDITIONS
+function loginUser() {
+
+    let username =
+    document.getElementById("username").value;
+
+    let password =
+    document.getElementById("password").value;
+
+    let message =
+    document.getElementById("message");
+
+    if (username === "" && password === "") {
+
+        message.innerText =
+        "Please enter username and password";
+
+    }
+
+    else if (username === correctUsername &&
+             password === correctPassword) {
+
+        document.getElementById("login").style.display =
+        "none";
+
+        document.getElementById("dashboard").style.display =
+        "block";
+
+    }
+
+    else if (username !== correctUsername) {
+
+        message.innerText =
+        "Invalid Username";
+
+    }
+
+    else if (password !== correctPassword) {
+
+        message.innerText =
+        "Invalid Password";
+
+    }
+
+    else {
+
+        message.innerText = "Login Failed";
+
+    }
+
+}
+
+
+// LIVE LOCATION FUNCTION
+function getLocation() {
+
+    let output =
+    document.getElementById("locationDetails");
+
+    if (navigator.geolocation) {
+
+        output.innerHTML = "Fetching your location...";
+
+        navigator.geolocation.getCurrentPosition(
+
+            function(position) {
+
+                let latitude = position.coords.latitude;
+                let longitude = position.coords.longitude;
+
+                output.innerHTML = `
+                <b>Location Found!</b><br>
+                Latitude: ${latitude}<br>
+                Longitude: ${longitude}<br>
+                Accuracy: ${position.coords.accuracy} meters<br><br>
+
+                <a href="https://www.google.com/maps?q=${latitude},${longitude}"
+                target="_blank">
+                Open Location in Google Maps
+                </a>
+                `;
+
+            },
+
+            function(error) {
+
+                output.innerText =
+                "Location Error: " + error.message;
+
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+
+        );
+
+    }
+
+    else {
+
+        output.innerText =
+        "Geolocation is not supported.";
+
+    }
+
+}
+
+
+// LOGOUT
+function logout() {
+
+    document.getElementById("dashboard").style.display =
+    "none";
+
+    document.getElementById("login").style.display =
+    "block";
+
+    document.getElementById("username").value = "";
+    document.getElementById("password").value = "";
+
+    document.getElementById("message").innerText = "";
+
+}
+
+</script>
+
+</body>
+</html>
+pthon3  m http.server 8000g

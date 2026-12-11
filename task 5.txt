@@ -1,0 +1,64 @@
+
+#!/bin/bash
+
+# WEBSITE STATUS CHECKER
+
+clear
+
+echo "======================================"
+echo "       WEBSITE STATUS CHECKER"
+echo "======================================"
+
+# Get website URL
+read -p "Enter Website URL (example: google.com): " website
+
+# Check empty input
+if [ -z "$website" ]; then
+    echo "Error: Website URL cannot be empty!"
+    exit 1
+fi
+
+# Add HTTPS if protocol is missing
+if [[ ! "$website" =~ ^https?:// ]]; then
+    website="https://$website"
+fi
+
+echo ""
+echo "Checking Website: $website"
+echo "Please wait..."
+echo ""
+
+# Check website and calculate response time
+result=$(curl -L -s -o /dev/null \
+    --connect-timeout 5 \
+    --max-time 15 \
+    -w "%{http_code} %{time_total}" \
+    "$website" 2>/dev/null)
+
+# Extract status code and response time
+if [ $? -eq 0 ] && [ -n "$result" ]; then
+
+    status=$(echo "$result" | awk '{print $1}')
+    response=$(echo "$result" | awk '{print $2}')
+
+    if [[ "$status" =~ ^[0-9]{3}$ ]] && [ "$status" != "000" ]; then
+
+        echo "======================================"
+        echo "Website Status : ONLINE"
+        echo "HTTP Status    : $status"
+        echo "Response Time  : $response seconds"
+        echo "======================================"
+
+    else
+        echo "Website Status : OFFLINE"
+        echo "Unable to get valid HTTP response."
+    fi
+
+else
+
+    echo "======================================"
+    echo "Website Status : OFFLINE"
+    echo "Response Time  : Connection Failed"
+    echo "======================================"
+
+fi
